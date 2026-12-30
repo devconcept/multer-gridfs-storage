@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [ '**' ]
+    branches: [ master ]
   pull_request:
     branches: [ '**' ]
 
@@ -46,3 +46,11 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./test-report.junit.xml
           report_type: test_results
+
+  # Single stable check for branch protection, so matrix changes do not rename it.
+  ci-ok:
+    if: ${{ always() }}
+    needs: [ default ]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.default.result }}" = success

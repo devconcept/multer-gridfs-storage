@@ -6,7 +6,7 @@ Verify that you did the following:
 - [ ] Submitted the changes using a new branch in your fork of this repo.
 - [ ] Added tests for the changes and checked that code coverage didn't decrease if possible.
 - [ ] Updated the JSDoc comments when necessary.
-- [ ] Targeted the `develop` branch.
+- [ ] Targeted the `master` branch.
 
 #### Related issue
 <!-- Replace the XX with the issue number related to this PR. -->

@@ -35,7 +35,7 @@ Run `npm install` to download and install dependencies. Node.js 22 or later is r
 Create a new branch for your changes
 
 ```shell
-git checkout -b my-fix-branch develop
+git checkout -b my-fix-branch master
 ```
 
 Fix the bug or add the feature you want
@@ -59,7 +59,7 @@ Push your branch to GitHub
 git push origin my-fix-branch
 ```
 
-Open GitHub and send a pull request to the `develop` branch. The `master` branch only receives releases.
+Open GitHub and send a pull request to the `master` branch.
 
 Check the results of the GitHub Actions build
 
