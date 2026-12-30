@@ -95,7 +95,8 @@
 		"LICENSE",
 		"CHANGELOG.md",
 		"README.md",
-		"dist"
+		"dist",
+		"!src"
 	],
 	"exports": {
 		"./package.json": "./package.json",
