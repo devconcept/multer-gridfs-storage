@@ -1,3 +1,7 @@
+# Unreleased
+
+* Changed: The package now includes the TypeScript sources, so source maps resolve when debugging.
+
 # 6.2.3
 
 * Fixed: Calling `close()` now rejects any pending `ready()` calls with a `The storage was closed` error, and `ready()` rejects with the same error if called after `close()`. Previously, calls still waiting on the connection never settled.
