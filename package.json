@@ -12,6 +12,7 @@
 		"db:up": "docker compose up -d --wait",
 		"db:down": "docker compose down",
 		"lint": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" && eslint . --fix",
+		"lint:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" && eslint .",
 		"coverage": "vitest run --coverage",
 		"docs": "npm run compile && jsdoc -c ./conf.json --readme ./README.md",
 		"test:watch": "vitest"

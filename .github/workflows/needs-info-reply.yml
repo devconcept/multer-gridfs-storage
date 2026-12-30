@@ -1,0 +1,25 @@
+name: Clear needs-info on reply
+
+# Stops close-labeled.yml from closing an issue after its author has answered.
+on:
+  issue_comment:
+    types: [ created ]
+
+permissions:
+  issues: write
+
+jobs:
+  clear:
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.id == github.event.issue.user.id &&
+      contains(github.event.issue.labels.*.name, 'needs-info')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh issue edit "$ISSUE" --remove-label needs-info --remove-label stale
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}

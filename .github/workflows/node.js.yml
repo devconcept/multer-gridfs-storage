@@ -9,12 +9,33 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels its older run; runs on master are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint:check
+
   default:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         node-version: [ 22.x, 24.x ]
+        # Kept on 7.0 on purpose: 8.0 does not start on the kernel used by GitHub runners.
+        # Move back to 8.0 once runners ship kernel 7.0.14+ (SERVER-121912, SERVER-125742).
         mongodb-version: [ '7.0' ]
     steps:
       - uses: actions/checkout@v7
@@ -24,24 +45,27 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
       - name: Start MongoDB
-        uses: supercharge/mongodb-github-action@1.12.1
+        uses: supercharge/mongodb-github-action@315db7fe45ac2880b7758f1933e6e5d59afd5e94 # 1.12.1
         with:
           mongodb-version: ${{ matrix.mongodb-version }}
       - run: npm ci
-      - run: npm install multer --no-save
-      - run: npm install mongodb --no-save
       - run: npm run compile
+      # The test suite imports src, so check that both published builds load.
+      - name: Check the CommonJS build
+        run: node -e "require('node:assert').equal(typeof require('multer-gridfs-storage').GridFsStorage, 'function')"
+      - name: Check the ESM build
+        run: node --input-type=module -e "import assert from 'node:assert'; import { GridFsStorage } from 'multer-gridfs-storage'; assert.equal(typeof GridFsStorage, 'function')"
       - run: npm run typecheck
       - run: npm run coverage
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
           fail_ci_if_error: false
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./test-report.junit.xml
@@ -50,7 +74,9 @@ jobs:
   # Single stable check for branch protection, so matrix changes do not rename it.
   ci-ok:
     if: ${{ always() }}
-    needs: [ default ]
+    needs: [ lint, default ]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
+      - run: test "${{ needs.lint.result }}" = success
       - run: test "${{ needs.default.result }}" = success
